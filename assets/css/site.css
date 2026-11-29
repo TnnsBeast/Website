@@ -225,6 +225,198 @@ figcaption,
 	margin-top: 1rem;
 }
 
+/* XLeRobot card at the top of Projects. The whole card links to xlerobot.html. */
+
+.xlerobot-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	gap: 1.4rem;
+	align-items: center;
+	padding: 1.25rem;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 0.4rem;
+	background: linear-gradient(145deg, rgba(80, 200, 180, 0.13), rgba(255, 255, 255, 0.025));
+	color: inherit;
+	transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+}
+
+.xlerobot-card:hover,
+.xlerobot-card:focus-visible {
+	border-color: rgba(255, 255, 255, 0.55);
+	background-color: rgba(255, 255, 255, 0.05);
+	transform: translateY(-2px);
+}
+
+.xlerobot-card img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: 0.32rem;
+}
+
+.xlerobot-card h3 {
+	margin-bottom: 0.6rem;
+}
+
+.xlerobot-card-body p:not(.eyebrow) {
+	margin-bottom: 1.1rem;
+	font-size: 0.9rem;
+	line-height: 1.65;
+}
+
+/* The button is only a visual cue; the card itself is the link. */
+.xlerobot-card .button {
+	pointer-events: none;
+}
+
+/* XLeRobot build log page (xlerobot.html). */
+
+.blog-main {
+	position: relative;
+	z-index: 3;
+	width: 52rem;
+	max-width: 100%;
+	padding: 3rem 2.5rem 2rem;
+	border-radius: 4px;
+	background-color: rgba(27, 31, 34, 0.85);
+}
+
+.blog-back {
+	display: inline-block;
+	margin-bottom: 2rem;
+	border-bottom: 0;
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.12rem;
+	text-transform: uppercase;
+	opacity: 0.75;
+}
+
+.blog-back:hover {
+	opacity: 1;
+}
+
+.blog-post {
+	margin-top: 2.5rem;
+	padding-top: 2.5rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.blog-post > :last-child {
+	margin-bottom: 0;
+}
+
+.blog-post .video-frame {
+	margin: 1.25rem 0 1.5rem;
+}
+
+.blog-post .video-frame figcaption {
+	margin: 0;
+	padding: 0.6rem 0.5rem 0.7rem;
+}
+
+/* Minimal video player (figure.video-frame.is-minimal). site.js adds the
+   controls: play/pause, a thin progress line and full screen. They show on
+   hover, on keyboard focus and while the video is paused. */
+
+.player {
+	position: relative;
+}
+
+.player .project-video {
+	cursor: pointer;
+}
+
+.player-controls {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 2rem 0.75rem 0.6rem;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+	opacity: 0;
+	transition: opacity 0.25s ease-in-out;
+	pointer-events: none;
+}
+
+.player:hover .player-controls,
+.player:focus-within .player-controls,
+.player.is-paused .player-controls {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.player-button {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border-radius: 50%;
+	box-shadow: none;
+	background-color: rgba(255, 255, 255, 0.16);
+	line-height: 1;
+	letter-spacing: 0;
+}
+
+.player-button:hover {
+	background-color: rgba(255, 255, 255, 0.3);
+}
+
+.player-button:focus-visible {
+	box-shadow: 0 0 0 2px #ffffff;
+}
+
+.player-button svg {
+	width: 0.9rem;
+	height: 0.9rem;
+	fill: currentColor;
+}
+
+.player-progress {
+	position: relative;
+	flex: 1;
+	height: 1.25rem;
+	cursor: pointer;
+}
+
+.player-progress::before,
+.player-progress span {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 0;
+	height: 3px;
+	margin-top: -1.5px;
+	border-radius: 3px;
+}
+
+.player-progress::before {
+	right: 0;
+	background: rgba(255, 255, 255, 0.28);
+}
+
+.player-progress span {
+	width: 0;
+	background: #ffffff;
+}
+
+/* Touch screens have no hover, so keep the controls visible but light. */
+@media (hover: none) {
+	.player-controls {
+		padding-top: 0.6rem;
+		background: none;
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
 @keyframes siteFade {
 	from { opacity: 0.35; }
 	to { opacity: 1; }
@@ -232,8 +424,13 @@ figcaption,
 
 @media screen and (max-width: 736px) {
 	.detail-grid,
-	.project-gallery-two {
+	.project-gallery-two,
+	.xlerobot-card {
 		grid-template-columns: 1fr;
+	}
+
+	.blog-main {
+		padding: 2.5rem 2rem 1.5rem;
 	}
 
 	.project-gallery-two img {
@@ -252,8 +449,13 @@ figcaption,
 	.project-featured,
 	.project-callout,
 	.role-highlight,
-	.detail-grid section {
+	.detail-grid section,
+	.xlerobot-card {
 		padding: 1rem;
+	}
+
+	.blog-main {
+		padding: 2rem 1.5rem 1.25rem;
 	}
 
 	.video-grid {
@@ -282,5 +484,10 @@ figcaption,
 @media (prefers-reduced-motion: reduce) {
 	.project-slide {
 		animation: none;
+	}
+
+	.xlerobot-card:hover,
+	.xlerobot-card:focus-visible {
+		transform: none;
 	}
 }

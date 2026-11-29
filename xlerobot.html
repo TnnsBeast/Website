@@ -1,0 +1,81 @@
+<!DOCTYPE HTML>
+<!--
+	Dimension by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html lang="en">
+	<head>
+		<title>XLeRobot | Neil Chulani</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<meta name="description" content="Neil Chulani's build log for XLeRobot, an open-source dual-arm mobile robot: simulation, reinforcement learning, and Vision Pro teleoperation." />
+		<link rel="preload" href="images/bg.jpg" as="image" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<link rel="stylesheet" href="assets/css/site.css" />
+		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+	</head>
+	<body class="is-preload">
+
+		<!-- Wrapper -->
+			<div id="wrapper">
+
+				<main class="blog-main">
+					<a class="blog-back" href="index.html#projects">&larr; Back to projects</a>
+
+					<h2 class="major">XLeRobot</h2>
+					<p>XLeRobot is an open-source, dual-arm mobile home robot that runs on Hugging Face's LeRobot software. It pairs two SO-101 arms with a head camera, two wrist cameras and a wheeled base on an IKEA cart. This page keeps track of my work on it, with the newest posts at the top.</p>
+					<ul class="actions compact-actions">
+						<li><a href="https://github.com/Vector-Wangel/XLeRobot" class="button" target="_blank" rel="noopener noreferrer">XLeRobot on GitHub</a></li>
+						<li><a href="https://xlerobot.readthedocs.io" class="button" target="_blank" rel="noopener noreferrer">Docs</a></li>
+					</ul>
+
+					<!-- Posts, newest first. Add new posts directly below this line. -->
+
+					<article class="blog-post" id="vision-pro-teleop">
+						<p class="eyebrow">November 28, 2026 · Simulation</p>
+						<h3>Teleoperation with the Apple Vision Pro</h3>
+						<figure class="video-frame is-minimal">
+							<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/visionpro-teleop-poster.jpg" aria-label="Vision Pro teleoperation demo: the headset view, the operator, and the simulated robot side by side">
+								<source data-src="images/xlerobot/visionpro-teleop-demo.mp4" type="video/mp4" />
+								Your browser does not support HTML video. <a href="images/xlerobot/visionpro-teleop-demo.mp4">Download the clip</a>.
+							</video>
+							<figcaption>What I see in the Vision Pro, with me and an outside view of the simulator on the right</figcaption>
+						</figure>
+						<p>Teaching the real robot a task starts with demonstrations, which people usually record with a pair of leader arms that the robot copies joint for joint. I decided to take a different approach, using a Vision Pro's hand and arm tracking in place of leader arms. The idea is to wear the headset, see the robot's world in front of me, and have its arms follow my hands while a pinch closes each gripper.</p>
+						<p>Rather than adapting an existing teleoperation app, I built a system tailored to this robot. On the headset, a Swift visionOS app streams my hand tracking to my Mac, where a Python bridge drives a simulated XLeRobot in MuJoCo. The bridge follows the point between my thumb and index finger and uses a closed-form inverse kinematics solver to work out the arm's joint angles. Getting that mapping to feel right took the most work, because a human arm and an SO-101 have very different joints and reach. My first few calibration schemes, including a full scan of my range of motion, still never made the robot feel like an extension of my own arm.</p>
+						<p>The version that finally felt natural draws the simulated scene around me in 3D and scales it up so the robot's arms match the length of mine. Each gripper's jaws sit right on my thumb and index finger, so grabbing a cube feels close to one-to-one, and a button in the headset records each attempt into a LeRobot dataset for training.</p>
+						<p>I am still waiting on the hardware parts to arrive, so everything here runs in simulation for now. Part of what makes the 3D view work is that the simulator knows exactly where every object sits. The real robot will only see the world through one flat head camera, so I will have to wait and see how well this holds up beyond the simulator and whether it is precise enough to replace leader arms.</p>
+					</article>
+
+					<article class="blog-post" id="rl-pick-and-place">
+						<p class="eyebrow">November 26, 2026 · Simulation</p>
+						<h3>Pick and Place with Reinforcement Learning</h3>
+						<figure class="video-frame is-minimal">
+							<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/ppo-pick-cube-poster.jpg" aria-label="Simulated XLeRobot arm picking up a red cube and lifting it to a green goal marker">
+								<source data-src="images/xlerobot/ppo-pick-cube.mp4" type="video/mp4" />
+								Your browser does not support HTML video. <a href="images/xlerobot/ppo-pick-cube.mp4">Download the clip</a>.
+							</video>
+							<figcaption>The trained PPO policy on six new episodes</figcaption>
+						</figure>
+						<p>While waiting for the hardware parts to arrive, I set up a simulation and training pipeline on my Mac so I could start experimenting right away. After a simple reaching task, the first manipulation task asks one of XLeRobot's arms to grasp a 3 cm cube and lift it to a random goal point, marked by the green sphere. Training with PPO across 16 parallel MuJoCo environments took about 13 minutes, resulting in a policy that succeeded in 93% of 200 new episodes.</p>
+						<p>This policy will not transfer to the real robot, because it depends on information the real robot never gets. It reads the cube's exact position straight from the simulator instead of finding it in camera images, and the simulated motors and friction are only estimates of the real hardware. Those limits pushed my next experiments toward imitation learning from camera images and joint angles, which is data the real robot will have. Even so, watching an arm teach itself to pick up a cube in a few minutes was a fun way to get the whole training pipeline working.</p>
+					</article>
+				</main>
+
+				<!-- Footer -->
+					<footer id="footer">
+						<p class="copyright"><a href="mailto:neil22@me.com">neil22@me.com</a></p>
+						<p class="copyright"><a href="index.html">Home</a> · <a href="assets/Neil_Chulani_Resume.pdf" download="Neil_Chulani_Resume.pdf">Resume</a> · <a href="https://github.com/TnnsBeast" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+					</footer>
+
+			</div>
+
+		<!-- BG -->
+			<div id="bg"></div>
+
+		<!-- Scripts -->
+			<script src="assets/js/site.js"></script>
+
+	</body>
+</html>
