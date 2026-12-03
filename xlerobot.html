@@ -32,6 +32,21 @@
 
 					<!-- Posts, newest first. Add new posts directly below this line. -->
 
+					<article class="blog-post" id="real-arms-teleop">
+						<p class="eyebrow">December 3, 2026 · Hardware</p>
+						<h3>First Steps with the Real Arms</h3>
+						<figure class="video-frame is-minimal">
+							<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/real-arms-teleop-poster.jpg" aria-label="Me in the Vision Pro, moving my hands while the real XLeRobot arms on my desk follow them">
+								<source data-src="images/xlerobot/real-arms-teleop.mp4" type="video/mp4" />
+								Your browser does not support HTML video. <a href="images/xlerobot/real-arms-teleop.mp4">Download the clip</a>.
+							</video>
+						</figure>
+						<p>And the wait is over &ndash; motors are here! Control boards and cameras as well, so now it's time for some fun tests. So far, I have built the top base, the neck with its head camera, and both SO-101 arms. I still need to get the IKEA cart, so for now the robot is just sitting on my desk as a pair of arms and a head. But just the arms and the head are enough to start doing some fun tests.</p>
+						<p>Before anything could move, the servos needed their IDs set, and every joint then needed calibration so that the software can understand where its home positions and end stops are. I think it'd be cool if robots like this could have sensorless homing (like Voron-style 3D printers), but I also think that'd require a different motor setup. Who knows&hellip; maybe one day. To make the process easier, I added a guided calibration page to my Mac control app that shows renders of the pose to hold the robot in during calibration, and then live bars for each joint as I move them through their ranges. Mirroring the real robot's joints onto the simulated one afterwards showed that every joint lined up with the simulation, so teleoperation was ready to go.</p>
+						<p>With everything now set up, I could finally try controlling the real arms with the Vision Pro. Quite surprisingly, this actually went <em>very</em> well and was pretty intuitive. In the immersive view, the robot's arms are drawn right over my own, and the real arms follow my hands closely enough that the tracking already seems fairly accurate for a first attempt. In the video, you can see me controlling the right arm (just one for now, since the arms aren't fastened down to the desk yet), and once I end the session, the arm moves back to its home position and turns its motors off. I haven't tried picking anything up with the grippers yet, but based on this first session, things seem quite promising.</p>
+						<p>There are still a few improvements I'd like to make, the biggest being how the immersive view shows the robot's limits, that way it's clear when I'm asking the arms to move somewhere they cannot reach. Other than that, I'm pretty darn happy with how this turned out, especially for a first pass. <img src="images/xlerobot/excited-frog.gif" alt="An excited frog emoji" width="122" height="122" style="display:inline;height:2.4em;width:auto;vertical-align:-0.4em;margin:-0.8em 0 -0.6em 0.1em;border:0;box-shadow:none;" /></p>
+					</article>
+
 					<article class="blog-post" id="vision-pro-teleop">
 						<p class="eyebrow">November 28, 2026 · Simulation</p>
 						<h3>Teleoperation with the Apple Vision Pro</h3>
