@@ -32,6 +32,21 @@
 
 					<!-- Posts, newest first. Add new posts directly below this line. -->
 
+					<article class="blog-post" id="autonomous-navigation">
+						<p class="eyebrow">December 8, 2026 · Navigation</p>
+						<h3>Autonomous Navigation Around the House</h3>
+						<figure class="video-frame is-minimal">
+							<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/autonomous-nav-poster.jpg" aria-label="Real XLeRobot autonomously mapping landmarks and driving over ten meters to the kitchen fridge using iPhone 14 Pro LiDAR and a local 1.8 meter SLAM window">
+								<source data-src="images/xlerobot/autonomous-nav.mp4" type="video/mp4" />
+								Your browser does not support HTML video. <a href="images/xlerobot/autonomous-nav.mp4">Download the clip</a>.
+							</video>
+						</figure>
+						<p>The cart finally arrived, which means the robot is now off my desk and rolling around on its own wheels! With the full wheel base put together, I finished building the physical setup with a power station and an onboard Mac, so now the robot is free to move untethered from other connections. Since I wanted to explore the newly enabled cart movement, I decided to give autonomous navigation a go. <img src="images/xlerobot/toy-car-drift.gif" alt="A kid in sunglasses drifting a toy car" width="220" height="146" style="display:inline;height:2.1em;width:auto;vertical-align:-0.45em;margin:-0.4em 0 -0.4em 0.3em;border-radius:4px;border:0;box-shadow:none;" /></p>
+						<p>Getting reliable indoor navigation is difficult with normal webcams, unless I took the time to manually drive it around to map its environment (which I did not want to do). So, I decided to try to utilize the LiDAR depth camera on my phone for better 3D awareness. I designed and 3D-printed a MagSafe mount that attaches to the robot's neck, so I can magnetically mount my phone to the robot and use a small iOS app that streams ARKit's 60 Hz visual-inertial odometry and metric LiDAR depth straight to the Mac on the cart. From there, the navigation stack fuses those LiDAR scans into a 2D occupancy map, uses frontiers to explore open rooms automatically, and runs Qwen3-VL and DINOv2 locally to label landmarks into a semantic place graph, all while a pose-aware Hybrid A* planner checks the cart's footprint and plans three-point turns whenever a hallway is too narrow to spin in place.</p>
+						<p>Well, that was quite a mouthful. Anyways, I built and debugged the whole mapping and planning stack in a simulated four-room MuJoCo apartment first, and once that felt decent, went ahead and transferred the same setup onto the real cart. Everything in the clips above is of the real robot driving around my house, first exploring open frontiers on its own until it mapped 14 different landmarks (no real concept of different rooms just yet), and then successfully taking a natural language command like &ldquo;go to the kitchen fridge&rdquo; and driving over ten meters across the house to park right in front of it. To avoid too much PII on this website, the video crops the live SLAM map to a tight 1.8 meter window around the wheels and uses the LiDAR depth to keep the floor sharp while blurring the rooms and living spaces around it.</p>
+						<p>There's still plenty of room to clean things up, especially mounting the phone in a better place for a wider view of the floor and writing some form of iterative/self-improving mapping, but it is really cool (some might say, breathtaking ;) to see the robot driving around the house and exploring all by itself, without any map or intervention needed. In fact, it is even pretty robust to my dog that walks (and barks) around it, as well as my family, even when it is exploring a new environment.</p>
+					</article>
+
 					<article class="blog-post" id="real-arms-teleop">
 						<p class="eyebrow">December 3, 2026 · Hardware</p>
 						<h3>First Steps with the Real Arms</h3>
