@@ -316,6 +316,30 @@ figcaption,
 	padding: 0.6rem 0.5rem 0.7rem;
 }
 
+.blog-video-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.9rem;
+	margin: 1.35rem 0 1.65rem;
+}
+
+.blog-post .blog-video-grid .video-frame {
+	margin: 0;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	background: rgba(12, 16, 22, 0.55);
+}
+
+.blog-post .blog-video-grid .project-video {
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+}
+
+.blog-post .blog-video-grid figcaption {
+	padding: 0.5rem 0.45rem 0.6rem;
+	font-size: 0.68rem;
+	color: rgba(255, 255, 255, 0.8);
+}
+
 /* Minimal video player (figure.video-frame.is-minimal). site.js adds the
    controls: play/pause, a thin progress line and full screen. They show on
    hover, on keyboard focus and while the video is paused. */
@@ -446,6 +470,10 @@ figcaption,
 }
 
 @media screen and (max-width: 480px) {
+	.blog-video-grid {
+		grid-template-columns: 1fr;
+	}
+
 	.project-featured,
 	.project-callout,
 	.role-highlight,

@@ -12,7 +12,7 @@
 		<meta name="description" content="Neil Chulani's build log for XLeRobot, an open-source dual-arm mobile robot: simulation, reinforcement learning, and Vision Pro teleoperation." />
 		<link rel="preload" href="images/bg.jpg" as="image" />
 		<link rel="stylesheet" href="assets/css/main.css" />
-		<link rel="stylesheet" href="assets/css/site.css?v=2026-11-29" />
+		<link rel="stylesheet" href="assets/css/site.css?v=2026-12-10" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
 	</head>
 	<body class="is-preload">
@@ -31,6 +31,47 @@
 					</ul>
 
 					<!-- Posts, newest first. Add new posts directly below this line. -->
+
+					<article class="blog-post" id="vlm-arm-control">
+						<p class="eyebrow">December 10, 2026 · Manipulation</p>
+						<h3>Teaching the Arms with VLMs, a Robot MCP, and Phone LiDAR</h3>
+						<figure class="video-frame is-minimal">
+							<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/vlm-arm-control-poster.jpg" aria-label="Real XLeRobot 0.4.0 on its cart using a vision-language model, Robot MCP tools, and chest-mounted iPhone LiDAR to align over a pink cube next to a bowl and lift it cleanly off the desk">
+								<source data-src="images/xlerobot/vlm-arm-control.mp4" type="video/mp4" />
+								Your browser does not support HTML video. <a href="images/xlerobot/vlm-arm-control.mp4">Download the clip</a>.
+							</video>
+						</figure>
+						<p>With the robot now driving around the house on its own, it's time to work on the arms. So, as one does with a robot arm, the first goal was to get it to pick up a cube from my desk. Everyone knows I could sit here and perform 100 teleoperated demos, train a VLA policy, and watch the robot do this without a ton of issues, but I can't remember the last time I've thought to myself, &ldquo;wow, it would be so cool if a robot could pick up that cube for me.&rdquo; In my opinion, robots become much more useful when they can do things they haven't necessarily done before, or (and you might have seen this coming from a mile away) when they can do things that require them to think. Certainly not a simple thing to accomplish, but if it's easy, why do it?</p>
+						<p>Ok, so here we go. Time to fire up the biggest multimodal LLM we can and see what happens. I wanted to see how both frontier cloud models and local models could do when tasked with controlling the arms zero-shot. This started with fixing up the MuJoCo 0.4.0 simulator so that the grippers are more accurate and deform like the TPU ones on the robot, and ensuring there were a few benchmarks that the upgraded simulator could run different models against. Since I've been having a blast with Gemini 4 models recently, I decided to try out Gemini's suite, Claude's suite, and a few different local models like Qwen3.5. The simulations actually turned up a few surprises. First, giving models more thinking tokens actually can make them worse with the arms. The compliant TPU grippers are naturally forgiving to millimeter errors, so heavy chain-of-thought models just overthought and nudged the arm back and forth until they knocked the cube off the table. I also realized that the regular RGB camera on the robot makes it difficult for depth perception to occur, so I decided to reuse the iPhone LiDAR from navigation for object manipulation as well. This helped significantly to avoid the 2D depth guesswork, especially for taller objects.</p>
+						<p>Another big thing was creating a better way for the agent to interface with the robot. I created a sort of robot MCP to give the models coordinate-grounded 5-DOF tools (like wrapping sideways around cans, angling across mug handles, handing blocks between arms, even folding a flat cloth) to unlock manipulation of much trickier objects. This allowed for even the smaller local models to show some initial signs of success, as you can see here.</p>
+						<div class="blog-video-grid">
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/sim-can-wrap-poster.jpg" aria-label="Simulated XLeRobot wrapping its Fin-Ray gripper horizontally around the waist of a tall red can and placing it upright on a green coaster">
+									<source data-src="images/xlerobot/sim-can-wrap.mp4" type="video/mp4" />
+								</video>
+								<figcaption>Side-wrapping a tall can</figcaption>
+							</figure>
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/sim-mug-handle-poster.jpg" aria-label="Simulated XLeRobot angling its gripper across the orange side handle of a wide lidded mug and setting it on a coaster">
+									<source data-src="images/xlerobot/sim-mug-handle.mp4" type="video/mp4" />
+								</video>
+								<figcaption>Grabbing a wide mug by its handle</figcaption>
+							</figure>
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/sim-bin-relay-poster.jpg" aria-label="Left arm picking up a blue block on the far left, handing it off in the middle, and right arm lifting it over the walls of a green bin">
+									<source data-src="images/xlerobot/sim-bin-relay.mp4" type="video/mp4" />
+								</video>
+								<figcaption>Two-arm handoff into a walled bin</figcaption>
+							</figure>
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/sim-cloth-fold-poster.jpg" aria-label="Simulated XLeRobot pinching the left edge of a flat washcloth and folding it smoothly in half">
+									<source data-src="images/xlerobot/sim-cloth-fold.mp4" type="video/mp4" />
+								</video>
+								<figcaption>Pinching and folding a flat washcloth</figcaption>
+							</figure>
+						</div>
+						<p>Well, this is really cool, but as they say, simulation is doomed to succeed. So next comes trying this out on the real robot. To keep the pan-tilt neck webcam free, I designed a new mount for the phone so that it could sit on the chest deck and hopefully use some of the LiDAR potential. As you can see in the video from the start of this update, things did work, actually much better than I expected. It takes a while, but the robot can pick up the cube zero-shot, with no additional fine-tuning or training, just a simple prompt like &ldquo;grab the pink cube.&rdquo; One big thing that I need to fix, though, is that phone mount, since it being at chest height meant that even in that demonstration video, the cube wasn't actually in frame for LiDAR. Right now I'm working on a redesign that'll hold the phone above the webcam to hopefully get coverage across the area the arms can reach. More to come! <img src="images/xlerobot/builder.gif" alt="An animated construction worker smiley laying bricks" width="130" height="116" style="display:inline;height:2.2em;width:auto;vertical-align:-0.4em;margin:-0.6em 0 -0.5em 0.25em;border:0;box-shadow:none;" /></p>
+					</article>
 
 					<article class="blog-post" id="autonomous-navigation">
 						<p class="eyebrow">December 8, 2026 · Navigation</p>
