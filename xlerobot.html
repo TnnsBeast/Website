@@ -12,13 +12,49 @@
 		<meta name="description" content="Neil Chulani's build log for XLeRobot, an open-source dual-arm mobile robot: simulation, reinforcement learning, and Vision Pro teleoperation." />
 		<link rel="preload" href="images/bg.jpg" as="image" />
 		<link rel="stylesheet" href="assets/css/main.css" />
-		<link rel="stylesheet" href="assets/css/site.css?v=2026-12-10" />
+		<link rel="stylesheet" href="assets/css/site.css?v=2026-12-10c" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
 	</head>
 	<body class="is-preload">
 
 		<!-- Wrapper -->
 			<div id="wrapper">
+
+				<div class="blog-layout">
+					<aside class="blog-sidebar" aria-label="Post outline">
+						<ol class="blog-toc-list">
+							<li>
+								<a class="blog-toc-link is-active" href="#vlm-arm-control">
+									<span class="blog-toc-meta">Dec 10</span>
+									<span class="blog-toc-title">Chomp Chomp Goes the Arm</span>
+								</a>
+							</li>
+							<li>
+								<a class="blog-toc-link" href="#autonomous-navigation">
+									<span class="blog-toc-meta">Dec 8</span>
+									<span class="blog-toc-title">Autonomous Navigation Around the House</span>
+								</a>
+							</li>
+							<li>
+								<a class="blog-toc-link" href="#real-arms-teleop">
+									<span class="blog-toc-meta">Dec 3</span>
+									<span class="blog-toc-title">First Steps with the Real Arms</span>
+								</a>
+							</li>
+							<li>
+								<a class="blog-toc-link" href="#vision-pro-teleop">
+									<span class="blog-toc-meta">Nov 28</span>
+									<span class="blog-toc-title">Teleoperation with the Apple Vision Pro</span>
+								</a>
+							</li>
+							<li>
+								<a class="blog-toc-link" href="#rl-pick-and-place">
+									<span class="blog-toc-meta">Nov 26</span>
+									<span class="blog-toc-title">Pick and Place with Reinforcement Learning</span>
+								</a>
+							</li>
+						</ol>
+					</aside>
 
 				<main class="blog-main">
 					<a class="blog-back" href="index.html#projects">&larr; Back to projects</a>
@@ -133,6 +169,7 @@
 						<p>This policy will not transfer to the real robot, because it depends on information the real robot never gets. It reads the cube's exact position straight from the simulator instead of finding it in camera images, and the simulated motors and friction are only estimates of the real hardware. Those limits pushed my next experiments toward imitation learning from camera images and joint angles, which is data the real robot will have. Even so, watching an arm teach itself to pick up a cube in a few minutes was a fun way to get the whole training pipeline working.</p>
 					</article>
 				</main>
+				</div>
 
 				<!-- Footer -->
 					<footer id="footer">
@@ -146,7 +183,7 @@
 			<div id="bg"></div>
 
 		<!-- Scripts -->
-			<script src="assets/js/site.js?v=2026-11-29"></script>
+			<script src="assets/js/site.js?v=2026-12-10c"></script>
 
 	</body>
 </html>

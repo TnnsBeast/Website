@@ -242,6 +242,108 @@
 	if (slides.length)
 		showSlide(slideIndex);
 
+	// Outline sidebar on xlerobot.html: keeps entries synced with .blog-post
+	// articles, smoothly scrolls on click, and highlights the post in view.
+	var tocList = document.querySelector('.blog-toc-list');
+	var blogPosts = Array.prototype.slice.call(document.querySelectorAll('.blog-post[id]'));
+
+	if (tocList && blogPosts.length) {
+		var months = {
+			January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr',
+			May: 'May', June: 'Jun', July: 'Jul', August: 'Aug',
+			September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec'
+		};
+
+		function shortEyebrow(text) {
+			var clean = text.replace(/\s+/g, ' ').trim();
+			var parts = clean.split('·');
+			var datePart = (parts[0] || '').replace(/,\s*\d{4}/, '').trim();
+			Object.keys(months).forEach(function (full) {
+				if (datePart.indexOf(full) === 0)
+					datePart = months[full] + datePart.slice(full.length);
+			});
+			return datePart;
+		}
+
+		// Rebuild if a new post was added to xlerobot.html without updating the list.
+		if (tocList.querySelectorAll('.blog-toc-link').length !== blogPosts.length) {
+			tocList.innerHTML = '';
+			blogPosts.forEach(function (post, idx) {
+				var h3 = post.querySelector('h3');
+				var eyebrow = post.querySelector('.eyebrow');
+				var li = document.createElement('li');
+				var a = document.createElement('a');
+				a.className = 'blog-toc-link' + (idx === 0 ? ' is-active' : '');
+				a.href = '#' + post.id;
+				var meta = document.createElement('span');
+				meta.className = 'blog-toc-meta';
+				meta.textContent = eyebrow ? shortEyebrow(eyebrow.textContent) : '';
+				var title = document.createElement('span');
+				title.className = 'blog-toc-title';
+				title.textContent = h3 ? h3.textContent.trim() : post.id;
+				a.appendChild(meta);
+				a.appendChild(title);
+				li.appendChild(a);
+				tocList.appendChild(li);
+			});
+		}
+
+		var tocLinks = Array.prototype.slice.call(tocList.querySelectorAll('.blog-toc-link'));
+
+		function setActivePost(activeId) {
+			tocLinks.forEach(function (link) {
+				var match = link.getAttribute('href') === '#' + activeId;
+				link.classList.toggle('is-active', match);
+				if (match)
+					link.setAttribute('aria-current', 'location');
+				else
+					link.removeAttribute('aria-current');
+			});
+		}
+
+		tocLinks.forEach(function (link) {
+			link.addEventListener('click', function (event) {
+				var href = link.getAttribute('href') || '';
+				if (href.charAt(0) !== '#')
+					return;
+				var target = document.getElementById(href.slice(1));
+				if (!target)
+					return;
+				event.preventDefault();
+				setActivePost(target.id);
+				target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+				if (history.replaceState)
+					history.replaceState(null, '', href);
+			});
+		});
+
+		var scrollTicking = false;
+		function updateActiveOnScroll() {
+			scrollTicking = false;
+			var threshold = Math.min(220, window.innerHeight * 0.32);
+			var current = blogPosts[0].id;
+			for (var i = 0; i < blogPosts.length; i++) {
+				if (blogPosts[i].getBoundingClientRect().top <= threshold)
+					current = blogPosts[i].id;
+				else
+					break;
+			}
+			setActivePost(current);
+		}
+
+		window.addEventListener('scroll', function () {
+			if (!scrollTicking) {
+				scrollTicking = true;
+				window.requestAnimationFrame(updateActiveOnScroll);
+			}
+		}, { passive: true });
+
+		if (location.hash && document.getElementById(location.hash.slice(1)))
+			setActivePost(location.hash.slice(1));
+		else
+			updateActiveOnScroll();
+	}
+
 	window.addEventListener('hashchange', updateSlideshow);
 	document.addEventListener('visibilitychange', function () {
 		if (document.visibilityState === 'hidden')
