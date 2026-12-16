@@ -391,13 +391,47 @@ figcaption,
 	margin-bottom: 0;
 }
 
-.blog-post .video-frame {
+.blog-post .video-frame,
+.blog-post .blog-figure {
 	margin: 1.25rem 0 1.5rem;
 }
 
-.blog-post .video-frame figcaption {
+.blog-post .blog-figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 0.4rem;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.blog-post .video-frame figcaption,
+.blog-post .blog-figure figcaption {
 	margin: 0;
 	padding: 0.6rem 0.5rem 0.7rem;
+}
+
+.blog-post .video-frame figcaption.video-prompt {
+	padding: 0.65rem 0.85rem 0.75rem;
+	font-size: 0.8rem;
+	letter-spacing: 0.01rem;
+	line-height: 1.5;
+	text-transform: none;
+	color: rgba(255, 255, 255, 0.78);
+}
+
+.blog-post .blog-video-grid figcaption.video-prompt {
+	padding: 0.55rem 0.65rem 0.65rem;
+	font-size: 0.74rem;
+	line-height: 1.45;
+}
+
+.blog-post .video-frame figcaption.video-prompt strong {
+	font-size: 0.68rem;
+	font-weight: 600;
+	letter-spacing: 0.08rem;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.56);
+	margin-right: 0.3rem;
 }
 
 .blog-video-grid {

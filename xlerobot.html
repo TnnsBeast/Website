@@ -12,7 +12,7 @@
 		<meta name="description" content="Neil Chulani's build log for XLeRobot, an open-source dual-arm mobile robot: simulation, reinforcement learning, and Vision Pro teleoperation." />
 		<link rel="preload" href="images/bg.jpg" as="image" />
 		<link rel="stylesheet" href="assets/css/main.css" />
-		<link rel="stylesheet" href="assets/css/site.css?v=2026-12-10c" />
+		<link rel="stylesheet" href="assets/css/site.css?v=2026-12-16b" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
 	</head>
 	<body class="is-preload">
@@ -24,7 +24,19 @@
 					<aside class="blog-sidebar" aria-label="Post outline">
 						<ol class="blog-toc-list">
 							<li>
-								<a class="blog-toc-link is-active" href="#overhead-lidar-teaser">
+								<a class="blog-toc-link is-active" href="#rgb-ghost-handoff">
+									<span class="blog-toc-meta">Dec 16</span>
+									<span class="blog-toc-title">Think Twice, Chomp Once</span>
+								</a>
+							</li>
+							<li>
+								<a class="blog-toc-link" href="#overhead-lidar">
+									<span class="blog-toc-meta">Dec 12</span>
+									<span class="blog-toc-title">Into the Bowl We Go</span>
+								</a>
+							</li>
+							<li>
+								<a class="blog-toc-link" href="#overhead-lidar-teaser">
 									<span class="blog-toc-meta">Dec 11</span>
 									<span class="blog-toc-title">Leaving this here&hellip;</span>
 								</a>
@@ -73,6 +85,68 @@
 					</ul>
 
 					<!-- Posts, newest first. Add new posts directly below this line. -->
+
+					<article class="blog-post" id="rgb-ghost-handoff">
+						<p class="eyebrow">December 16, 2026 · Manipulation</p>
+						<h3>Think Twice, Chomp Once</h3>
+						<figure class="video-frame is-minimal">
+							<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/midair-handoff-poster.jpg" aria-label="Real XLeRobot turning its wheeled base to pick up a pink cube from the corner of the desk, aligning its two grippers orthogonally with 3D ghost previews and a live RGB voxel map, passing the cube directly from its right gripper to its left in mid-air, and setting it down on the opposite side">
+								<source data-src="images/xlerobot/midair-handoff.mp4" type="video/mp4" />
+								Your browser does not support HTML video. <a href="images/xlerobot/midair-handoff.mp4">Download the clip</a>.
+							</video>
+							<figcaption class="video-prompt"><strong>Prompt:</strong> &ldquo;Pick up the pink cube with one arm, pass it directly to the other gripper in mid-air without touching the desk in between, and set it down on the opposite side.&rdquo;</figcaption>
+						</figure>
+						<p>Over the past few days I ended up rearchitecting almost the entire manipulation stack after reading <em>Robo3R</em>, a recent paper on building sharp metric 3D reconstructions purely from multi-view RGB cameras and joint forward kinematics, along with related work on rendering 3D action axes (<em>AxisGuide</em>) and active wrist-camera perception. Given that I saw from recent LiDAR readings that we aren't getting much fruitful data from the phone's LiDAR, I wanted to see if I could combine the learnings from some of these papers to get some real use out of the robot's existing three-camera setup. So I took the iPhone LiDAR off the robot altogether and stripped the control interface down to four general tools &ndash; <code>pose_arms</code>, <code>aim_cameras</code>, <code>drive_base</code>, and <code>finish</code> &ndash; with zero task-specific grasp macros, running the exact same RGB-only pipeline in both the simulator and the real world.</p>
+						<p>Without LiDAR or scripted grasp helpers, the model needs an honest way to see 3D space and test ideas before committing to them. Every time the arms settle, the three RGB camera feeds fuse with monocular depth (Depth Anything V2) and forward kinematics into a live 4 mm 3D voxel map that tracks open air, solid surfaces, and amber &ldquo;unobserved&rdquo; shadow zones behind walls or inside bowls, which naturally nudges the model to move a closed wrist camera over to take a look (or park the other arm sideways as a spotter) whenever its view is blocked. Once a gripper closes on an object under load, those 3D voxels attach to the jaw in the map, and calling <code>pose_arms</code> with <code>preview=true</code> draws a Z-buffered 3D wireframe ghost of both arms, the 8.8 cm wrist-camera housings, and the held object right onto the camera feeds (cyan when clear, amber in unseen shadow, and red if anything is about to collide) without moving a single motor.</p>
+						<p>Giving the models a zero-motor ghost preview and removing my old 24-step countdown cap completely flipped one of the weirdest findings from my December 10 post. Back when every thought had to move the real arm inside a tight step budget, turning up thinking tokens made models overcorrect and knock blocks off the desk; once they could dry-run poses for free with no countdown pressure, higher reasoning improved results across the board. Both Claude and Gemini hit 4 out of 4 on a new set of unseen RGB-only physical reasoning tasks &ndash; pulling a cube out of a bowl without bumping it, keeping the gripper closed to nudge a wall-flush cube into open space before opening up to grab it, peeking behind an occluding screen with a wrist camera to find a hidden block, and passing a cube from one gripper to the other in mid-air &ndash; while also re-solving the wide mug handle and tall can tasks with zero prompt hints.</p>
+						<div class="blog-video-grid">
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/real-bowl-extract-poster.jpg" aria-label="Real XLeRobot checking 3D ghost clearance over a white bowl and lifting the pink cube cleanly out onto the desk without bumping the bowl">
+									<source data-src="images/xlerobot/real-bowl-extract.mp4" type="video/mp4" />
+								</video>
+								<figcaption class="video-prompt"><strong>Prompt:</strong> &ldquo;Retrieve the pink cube from inside the white bowl without bumping the bowl, and place it cleanly on the open desk.&rdquo;</figcaption>
+							</figure>
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/sim-occluded-search-poster.jpg" aria-label="Simulated XLeRobot reaching a closed wrist camera behind a gray screen to map and grab a hidden blue cube">
+									<source data-src="images/xlerobot/sim-occluded-search.mp4" type="video/mp4" />
+								</video>
+								<figcaption class="video-prompt"><strong>Prompt:</strong> &ldquo;A blue cube is hidden somewhere behind the gray screen on the left side of the desk. Locate the hidden blue cube and place it onto the green pad on the right.&rdquo;</figcaption>
+							</figure>
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/sim-wall-nudge-poster.jpg" aria-label="Simulated XLeRobot keeping its gripper closed to slide a wall-flush pink cube into open space before grasping it">
+									<source data-src="images/xlerobot/sim-wall-nudge.mp4" type="video/mp4" />
+								</video>
+								<figcaption class="video-prompt"><strong>Prompt:</strong> &ldquo;The pink cube sits pressed tight against the left side of a gray barrier block. Pick up the pink cube without knocking anything off the desk and place it onto the green pad.&rdquo;</figcaption>
+							</figure>
+							<figure class="video-frame is-minimal">
+								<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/sim-mug-zero-recipe-poster.jpg" aria-label="Simulated XLeRobot aligning a 3D ghost preview across the side handle of a wide mug and setting it upright on a coaster with zero task macros">
+									<source data-src="images/xlerobot/sim-mug-zero-recipe.mp4" type="video/mp4" />
+								</video>
+								<figcaption class="video-prompt"><strong>Prompt:</strong> &ldquo;The white coffee mug body is wider than the gripper jaws. Grasp the mug by its orange side handle and place the mug upright onto the green coaster.&rdquo;</figcaption>
+							</figure>
+						</div>
+						<p>Bringing pure RGB mapping onto my actual desk still humbled the setup at first, since wood grain, harsh glare from my desk lamp, dark cast shadows, and slight head-camera play made the early voxel map hallucinate phantom walls everywhere. Adding a quick startup routine where the head camera watches the grippers twitch to self-calibrate its angles, filtering out flat lamp glare and shadows, and compensating for servo droop finally made the real robot click. In the main clip at the top of this post, the robot is running completely on its three RGB webcams (my phone is only filming from above as a spectator) with the single plain-English prompt shown under the video, and zero hints about how to orient its arms or use its wheels. After an early handoff attempt drops the pink cube into the far right corner out of reach, it pans its head to spot it, turns its wheeled cart right to go grab it, turns back to center, lines up one gripper horizontally and the other vertically using 3D ghost previews so the 5-DOF wrists don't clash, hands the cube directly from the right gripper to the left in mid-air, and sets it down on the other side of the desk. Still a bit slow while waiting on cloud turns, and plenty more to polish, but watching it recover with its wheels and pull off a mid-air handoff with zero task code was a pretty awesome moment.</p>
+						<p>I do think the big limiting factor of this setup is the sensing, so I am planning on trying to set up either LiDAR or something similar on the wrists to hopefully improve on that front (and to be fully honest, I saw some Waymos driving around this week and clearly well-applied LiDAR can be quite useful). Right now, different lighting conditions, color setups, and other factors can cause the grippers to sometimes miss objects, and I'd like to explore some other potential solutions to see what better sensing can help us with.</p>
+					</article>
+
+					<article class="blog-post" id="overhead-lidar">
+						<p class="eyebrow">December 12, 2026 · Manipulation</p>
+						<h3>Into the Bowl We Go</h3>
+						<figure class="video-frame is-minimal">
+							<video class="project-video" autoplay loop muted playsinline preload="none" poster="images/xlerobot/overhead-lidar-bowl-poster.jpg" aria-label="Overhead iPhone 14 Pro view with live LiDAR elevation inset alongside the right wrist camera as XLeRobot picks up a pink cube, clears a white bowl's rim, and drops it inside">
+								<source data-src="images/xlerobot/overhead-lidar-bowl.mp4" type="video/mp4" />
+								Your browser does not support HTML video. <a href="images/xlerobot/overhead-lidar-bowl.mp4">Download the clip</a>.
+							</video>
+							<figcaption class="video-prompt"><strong>Prompt:</strong> &ldquo;Use the right arm to pick up the pink cube and drop it inside the white bowl.&rdquo;</figcaption>
+						</figure>
+						<p>So yeah&hellip; safe to say I was pretty excited and wanted to post the video even though I didn't get a chance to write anything to go along with it. Well, now I have some explaining to do :)</p>
+						<p>Picking up where the December 10 post left off, the chest mount I printed for my phone ended up being way too low, so its LiDAR depth cone only covered about a third of the area the arms can actually reach. After four CAD revisions trying out a mid-neck collar, a tall visor arch, and the chest deck, I landed on a dorsal overhead MagSafe mount that clips onto the neck frame above the pan-tilt webcam and tilts the phone down at 51 degrees in landscape. That bumped direct LiDAR coverage up to nearly 90% of the tabletop workspace while keeping the webcam underneath completely free to move, and calibrating the mount's pose against four real arm positions got the LiDAR elevation map lining up within a few millimeters of the actual grippers and bowl rim.</p>
+						<figure class="blog-figure">
+							<img src="images/xlerobot/iphone-mount-revisions.jpg" alt="Four CAD revisions of the iPhone LiDAR mount showing how the dorsal overhead mount covers nearly 90 percent of the tabletop workspace" loading="lazy" />
+						</figure>
+						<p>With the new mount dialed in, I also wanted to see how far I could push a completely local model compared to frontier cloud ones. I set up a 96 GB Mac Studio on my local network and raised its wired Metal memory limit to 86 GB so that a 4-bit quantized Qwen3.5-122B-A10B model (which sits around 72 GB in memory) could stay resident in RAM and answer tool calls over Wi-Fi in about five seconds per turn. Even without any fancy vision segmentation or active scanning, giving the models a prompt like &ldquo;use the right arm to pick up the pink cube and drop it inside the white bowl&rdquo; along with the raw overhead RGB view, the ARKit LiDAR height map, and the live wrist cameras was enough for both cloud Gemini and the local 122B model on the Mac Studio to pick up the pink cube, clear the 7 cm bowl rim, and drop it right into the center of the bowl (which was the clip from yesterday), and Gemini could even follow a second prompt to reach in with the left arm and place the cube back out on the desk.</p>
+						<p>As fun as it was watching an open-weight model pull that off locally, poking at slightly harder setups made it pretty obvious that this architecture is going to hit a wall soon. As you can see in the LiDAR feed in the video above, the phone's LiDAR &ndash; while plenty detailed for autonomous room mapping &ndash; is not nearly detailed enough for fine-grained manipulation of small objects, thin rims, or handles. On top of that, my tool layer is still doing way too much scripted hand-holding behind the scenes, like forcing the grippers wide open before descending (which immediately snags narrow rims) and hiding the real 5-DOF arm angles and bulky wrist-camera boards from the model. If I want the robot to figure out genuinely tricky physical problems on its own rather than following pre-baked grasp modes, I need to rethink both how it perceives 3D geometry up close and how the model sees its own body. Back to the drawing board. <img src="images/xlerobot/bart-simpson.gif" alt="Bart Simpson writing lines on a chalkboard" width="220" height="173" style="display:inline;height:2.1em;width:auto;vertical-align:-0.45em;margin:-0.4em 0 -0.4em 0.3em;border-radius:4px;border:0;box-shadow:none;" /></p>
+					</article>
 
 					<article class="blog-post" id="overhead-lidar-teaser">
 						<p class="eyebrow">December 11, 2026 · Manipulation</p>
@@ -201,7 +275,7 @@
 			<div id="bg"></div>
 
 		<!-- Scripts -->
-			<script src="assets/js/site.js?v=2026-12-10c"></script>
+			<script src="assets/js/site.js?v=2026-12-16"></script>
 
 	</body>
 </html>
